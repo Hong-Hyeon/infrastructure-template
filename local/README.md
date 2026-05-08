@@ -7,9 +7,21 @@
 | 서비스 | 포트 | 설명 |
 |--------|------|------|
 | Redis | 6379 | 캐시, 세션 |
+| PostgreSQL | 5432 | RDB (로컬 개발용 기본 DB) |
+
+### 데이터 파이프라인/이벤트 스트리밍 (선택)
+
+| 서비스 | 포트 | 설명 |
+|--------|------|------|
 | Kafka | 9092 | 메시지 브로커 |
 | Zookeeper | 2181 | Kafka 의존성 |
 | Kafka UI | 8080 | Kafka 관리 UI |
+
+### GraphDB (선택)
+
+| 서비스 | 포트 | 설명 |
+|--------|------|------|
+| GraphDB | 7200 | RDF Graph Database (SPARQL) |
 
 ### 모니터링 (선택)
 
@@ -26,17 +38,48 @@
 ```bash
 cd infrastructure/local
 
-# 기본 인프라만
+# 기본(Base)만: Redis + PostgreSQL
 ./scripts/start.sh
-
-# 또는 직접 실행
-docker-compose up -d
+# 또는
+./scripts/start.sh base
 ```
 
-### 2. 모니터링 포함 시작 (선택)
+### 2. 용도별 스택 포함 시작 (선택)
 
 ```bash
+# Kafka 스택
+./scripts/start.sh kafka
+
+# GraphDB 스택
+./scripts/start.sh graphdb
+
+# 모니터링 스택
+./scripts/start.sh monitoring
+
+# 여러 스택 조합
+./scripts/start.sh kafka graphdb
+
+# 전체(= kafka + graphdb + monitoring)
+./scripts/start.sh all
+```
+
+### 2-1. (참고) docker-compose로 직접 올리기
+
+```bash
+# 기본만
+docker-compose up -d
+
+# 기본 + Kafka
+docker-compose -f docker-compose.yml -f docker-compose.kafka.yml up -d
+
+# 기본 + GraphDB
+docker-compose -f docker-compose.yml -f docker-compose.graphdb.yml up -d
+
+# 기본 + 모니터링
 docker-compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
+
+# 기본 + 모니터링 + Kafka + GraphDB
+docker-compose -f docker-compose.yml -f docker-compose.monitoring.yml -f docker-compose.kafka.yml -f docker-compose.graphdb.yml up -d
 ```
 
 ### 3. Kafka 토픽 생성 (선택)
@@ -70,6 +113,7 @@ docker-compose up -d
 - **Grafana**: http://localhost:3000 (admin/admin)
 - **Prometheus**: http://localhost:9090
 - **Jaeger**: http://localhost:16686
+- **GraphDB**: http://localhost:7200
 
 ## 🔧 서비스에서 연결
 
@@ -91,7 +135,9 @@ KAFKA_BOOTSTRAP_SERVERS=kafka:29092
 ```
 infrastructure/local/
 ├── docker-compose.yml              # 기본 인프라
+├── docker-compose.kafka.yml        # Kafka 스택 (선택)
 ├── docker-compose.monitoring.yml   # 모니터링 (선택)
+├── docker-compose.graphdb.yml      # GraphDB (선택)
 ├── config/
 │   └── prometheus.yml              # Prometheus 설정
 ├── scripts/

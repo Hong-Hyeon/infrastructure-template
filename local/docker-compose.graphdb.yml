@@ -1,0 +1,27 @@
+version: "3.8"
+
+services:
+  # ===================
+  # GraphDB (RDF Graph Database)
+  # ===================
+  graphdb:
+    image: ontotext/graphdb:10.6.0
+    container_name: local-graphdb
+    ports:
+      - "7200:7200"
+    volumes:
+      - graphdb_data:/opt/graphdb/home
+    environment:
+      # 기본값은 0.0.0.0:7200로 기동됩니다.
+      # 필요 시 Java 메모리 옵션 등을 추가해서 사용하세요.
+      GDB_JAVA_OPTS: "-Xms1g -Xmx2g"
+    networks:
+      - local-infra
+
+volumes:
+  graphdb_data:
+
+networks:
+  local-infra:
+    external: true
+

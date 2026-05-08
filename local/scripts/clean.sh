@@ -13,6 +13,8 @@ echo
 if [[ $REPLY =~ ^[Yy]$ ]]; then
     docker-compose down -v --remove-orphans
     docker-compose -f docker-compose.monitoring.yml down -v --remove-orphans 2>/dev/null || true
+    docker-compose -f docker-compose.kafka.yml down -v --remove-orphans 2>/dev/null || true
+    docker-compose -f docker-compose.graphdb.yml down -v --remove-orphans 2>/dev/null || true
     
     echo "✅ 인프라와 데이터가 삭제되었습니다!"
 else
